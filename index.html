@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Vinewood — Гайд для оператора</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #050408;
+    --title: #A99BC9;
+    --text: #ECE8F5;
+    --accent: #C9B8F0;
+    --muted: #7a728b;
+    --card: #0d0b14;
+    --border: rgba(201, 184, 240, 0.15);
+    --sidebar-bg: #08070d;
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ЛЕВОЕ МЕНЮ */
+  aside {
+    width: 320px;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 20px;
+    flex-shrink: 0;
+  }
+
+  .logo-block {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    display: block;
+  }
+  .logo-block img {
+    max-width: 200px;
+    height: auto;
+    display: block;
+    margin: 0 auto 10px;
+  }
+  .logo-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--title);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 5px;
+  }
+  .logo-sub {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.8em;
+    text-transform: uppercase;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    opacity: 0.7;
+    border-left: 2px solid transparent;
+  }
+  nav a:hover, nav a.active {
+    background: rgba(201,184,240,0.05);
+    color: var(--accent);
+    opacity: 1;
+    border-left-color: var(--accent);
+  }
+  nav .nav-group {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin: 20px 0 8px 10px;
+  }
+
+  /* КОНТЕНТ */
+  main {
+    flex-grow: 1;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 60px 8vw 100px;
+    position: relative;
+  }
+  
+  /* Убираем "крутящийся" фон, который ездил при скролле */
+  main::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 90% 10%, rgba(201,184,240,0.03) 0%, transparent 50%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  section {
+    max-width: 850px;
+    margin: 0 auto 80px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-child { border-bottom: none; margin-bottom: 0; }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 52px);
+    color: var(--title);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    color: var(--title);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    margin-bottom: 24px;
+    display: inline-block;
+    position: relative;
+    padding-bottom: 10px;
+  }
+  h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 40px; height: 1px;
+    background: var(--accent);
+  }
+
+  h3 {
+    font-size: 18px;
+    color: var(--accent);
+    font-weight: 500;
+    margin: 30px 0 15px;
+    letter-spacing: 0.05em;
+  }
+
+  p { margin-bottom: 16px; opacity: 0.9; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+  
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 24px;
+    border-radius: 12px;
+    position: relative; /* Стабильное позиционирование */
+  }
+  .card h4 {
+    font-size: 15px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .card p, .card li {
+    font-size: 14px;
+    color: var(--text);
+    opacity: 0.85;
+    margin-bottom: 8px;
+  }
+
+  .list { list-style: none; padding: 0; }
+  .list li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    opacity: 0.9;
+  }
+  .list li::before {
+    content: '✦';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 12px;
+    top: 2px;
+  }
+
+  /* Исправленный блок callout */
+  .callout {
+    background: linear-gradient(90deg, rgba(201,184,240,0.08) 0%, transparent 100%);
+    border-left: 2px solid var(--accent);
+    padding: 20px 24px;
+    border-radius: 0 8px 8px 0;
+    margin: 24px 0;
+    font-size: 15px;
+    position: relative; /* Фиксирует блок в потоке документа */
+  }
+  .callout strong { color: var(--accent); font-weight: 500; }
+
+  /* Стили для инструкции модели */
+  .instruction-block {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 30px;
+    margin-top: 20px;
+    position: relative;
+  }
+  .instruction-block::before {
+    content: 'Отправьте это сообщение модели';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    border-radius: 4px;
+  }
+  .step-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .step-item:last-child {
+    margin-bottom: 0;
+  }
+  .step-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(201,184,240,0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 18px;
+  }
+  .step-content {
+    flex: 1;
+  }
+  .step-title {
+    color: var(--accent);
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .step-text {
+    font-size: 14px;
+    color: var(--text);
+    opacity: 0.9;
+  }
+  .highlight {
+    background: rgba(201, 184, 240, 0.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Таблица */
+  .table-wrap { overflow-x: auto; margin-top: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--accent); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; }
+  td { opacity: 0.85; }
+
+  @media (max-width: 900px) {
+    body { flex-direction: column; height: auto; overflow: visible; }
+    aside { width: 100%; height: auto; padding: 20px; border-right: none; border-bottom: 1px solid var(--border); }
+    nav { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    nav a { border-left: none; border-bottom: 2px solid transparent; padding: 8px 12px; }
+    nav a.active { border-left: none; border-bottom-color: var(--accent); }
+    main { height: auto; overflow: visible; padding: 40px 5vw; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ЛЕВОЕ МЕНЮ -->
+<aside>
+  <a href="#" class="logo-block">
+    <img src="logo.png" alt="Studio Vinewood Logo" onerror="this.style.display='none'">
+    <span class="logo-title">SV</span>
+    <span class="logo-sub">STUDIO VINEWOOD</span>
+  </a>
+  <nav>
+    <a href="#intro">Введение</a>
+    <a href="#chat">Работа с чатом</a>
+    <a href="#dm">DM (Direct Message)</a>
+    <a href="#icebreak">Айсбрейк</a>
+    <a href="#formula">Формула общения</a>
+    <a href="#script">Скрипт диалога</a>
+    <a href="#tg">Общение в Telegram</a>
+    <a href="#regulars">Постоянники</a>
+    <a href="#model">Работа с моделью</a>
+    <a href="#rules">10 правил</a>
+    
+    <div class="nav-group">Техническая часть</div>
+    <a href="#programs">Программы для стрима</a>
+    <a href="#chaturbate">Площадка Chaturbate</a>
+    <a href="#stripchat">Площадка Stripchat</a>
+    <a href="#vdo">Передача VDO.Ninja</a>
+  </nav>
+</aside>
+
+<!-- ПРАВАЯ ЧАСТЬ (Контент) -->
+<main>
+
+  <!-- ВВЕДЕНИЕ -->
+  <section id="intro">
+    <h1>Гайд для оператора</h1>
+    <p>Этот справочник создан для операторов, которые работают с моделью и общаются с мемберами. Здесь собраны основные скрипты, правила и технические инструкции.</p>
+    <div class="callout" style="margin-top: 24px;">
+      <strong>Кто такие мемберы?</strong> Это мужчины из развитых стран Европы и США (18–65 лет). Мы продаём им <strong>ЭМОЦИИ</strong>: заботу, доминирование, флирт. Наша задача — дать им то, за чем они пришли.
+    </div>
+    <p>Общение — один из главных инструментов удержания. Картинкой и шоу вы привлекаете внимание, но именно общение удерживает мембера в комнате и превращает его в постоянника.</p>
+  </section>
+
+  <!-- РАБОТА С ЧАТОМ -->
+  <section id="chat">
+    <h2>Работа с чатом и вкладками</h2>
+    <p>Нам нужны <strong>все 3 вкладки</strong>: Чат, PM, Пользователи.</p>
+    
+    <div class="grid">
+      <div class="card">
+        <h4>Зачем нужны все вкладки?</h4>
+        <ul class="list">
+          <li><strong>Чат:</strong> Показывает цветных пользователей (кто донатил) сразу. В «Пользователях» они могут появляться с задержкой.</li>
+          <li><strong>PM:</strong> Личные сообщения. Можно написать сразу, как только увидели вход. Но чаты чистятся со временем.</li>
+          <li><strong>Пользователи:</strong> Обязательно включаем <strong>сортировку по токенам</strong> (сверху — самые богатые). Это даёт понимание платёжеспособности.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Использование фото</h4>
+        <p>Попросите у модели фото еды, лайфстайла (парки, улицы), хобби, селфи. Чем больше — тем лучше.</p>
+        <p style="margin-top: 10px;"><strong>Пример:</strong> На вопрос о любимой еде скиньте фото пасты и напишите: «Я сегодня готовила пасту, получилось немного неряшливо, но я люблю готовить. Как думаешь, выглядит аппетитно? Только скажи честно :D»</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DM -->
+  <section id="dm">
+    <h2>DM (Direct Message)</h2>
+    <p>Если мембер вышел из комнаты, а вы не успели ему ответить, или он написал вам, но уже ушел — используйте DM.</p>
+    
+    <div class="card">
+      <h4>Что такое DM?</h4>
+      <p>DM — это аналог «почты» на сайте. Вы можете общаться с пользователем, даже если он не находится в вашей комнате прямо сейчас.</p>
+      <p style="margin-top: 10px;"><strong>Отличие от PM:</strong> В DM переписки и сообщения <strong>сохраняются</strong>. В PM чаты чистятся с периодичностью и пропадают даже после обновления страницы.</p>
+    </div>
+    
+    <div class="callout" style="margin-top: 20px;">
+      <strong>Совет:</strong> Если мембер написал, но вышел — сразу пишите в DM. Если это было первое сообщение — ничего страшного, едем дальше.
+    </div>
+  </section>
+
+  <!-- АЙСБРЕЙК -->
+  <section id="icebreak">
+    <h2>Айсбрейк (Как ломать лёд)</h2>
+    <p>Важно не просто поздороваться, а зацепить мембера с первых секунд, чтобы он захотел ответить.</p>
+    
+    <div class="grid">
+      <div class="card">
+        <h4>Правило инвайта</h4>
+        <p>Первые 30 символов должны содержать имя (никнейм) мембера. Это создаёт персонификацию.</p>
+        <div class="msg" style="margin-bottom: 0; padding: 12px;">
+          <span class="tag">Пример</span>
+          Привет, <strong>Leglover</strong>, как проходит твой день? Попробуешь угадать, сколько мне лет?
+        </div>
+      </div>
+      <div class="card">
+        <h4>Два пути диалога</h4>
+        <p>Сообщение должно быть таким, чтобы можно было свернуть в 2 стороны:</p>
+        <ul class="list" style="margin-top: 10px;">
+          <li>Флирт / Сексинг / Пошлости</li>
+          <li>Обычный жизненный диалог</li>
+        </ul>
+        <p style="margin-top: 10px;"><strong>Пример:</strong> «<em>Имя, что ты предпочитаешь есть на завтрак?</em>»</p>
+        <p>Если мембер возбуждён: «Тебя». Если хочет общаться: расскажет про омлет.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФОРМУЛА -->
+  <section id="formula">
+    <h2>Формула общения</h2>
+    <div class="callout">
+      <strong>Каждое сообщение = Реакция на его слова + Вопрос по теме.</strong>
+    </div>
+    <p>Мембер не должен чувствовать себя на допросе. Задавайте <strong>открытые</strong> вопросы (на которые нельзя ответить «да» или «нет»).</p>
+    
+    <ul class="list" style="margin-top: 20px;">
+      <li><strong>Слушайте и слышите:</strong> Вчитывайтесь в его сообщения. Переспрашивайте: «Правильно ли я поняла, что ты имел в виду...»</li>
+      <li><strong>Хвалите:</strong> За успехи, даже незначительные. Мужчины любят, когда ими гордятся.</li>
+      <li><strong>Живой интерес:</strong> Если он пишет большой текст — не отвечайте 7 словами. Дайте развернутый ответ.</li>
+      <li><strong>Личные вещи:</strong> Играйте на ностальгии, задавайте глубокие вопросы («О чем ты жалеешь?», «Что бы изменил?»).</li>
+      <li><strong>Эрудиция:</strong> Многие мемберы ценят интеллект. Гугл в помощь.</li>
+    </ul>
+  </section>
+
+  <!-- СКРИПТ -->
+  <section id="script">
+    <h2>Скрипт диалога (Пошагово)</h2>
+    <div class="grid" style="grid-template-columns: 1fr;">
+      <div class="card">
+        <h4>1. Сбор информации</h4>
+        <p>Кто он, что он, какой он по жизни. Запоминаем имя, возраст, откуда, есть ли TG. Помечаем всё в запись о мембере.</p>
+      </div>
+      <div class="card">
+        <h4>2. Установление контакта</h4>
+        <p>Общаемся как с другом. Если отвечает моментально — всё ок, попутно узнаём, что ему нужно на сайте.</p>
+      </div>
+      <div class="card">
+        <h4>3. Выявление потребности</h4>
+        <p>Хочет общения, фри-шоу, поплакаться или просто подрочить? Дублируем его запрос: «Я хочу кам-шоу» → «Милый, ты хочешь кам-шоу?»</p>
+      </div>
+      <div class="card">
+        <h4>4. Презентация</h4>
+        <p>Красочно преподносим то, что его ждёт в привате. Важно менять скрипт под каждого мембера. Продаём идею, что мы его понимаем.</p>
+      </div>
+      <div class="card">
+        <h4>5. Сопровождение</h4>
+        <p>После шоу не прощаемся сразу! Узнаём, как ему понравилось. Это даёт высокий шанс на чаевые и на то, что он вернётся (станет постоянником).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELEGRAM -->
+  <section id="tg">
+    <h2>Общение в Telegram</h2>
+    <p>В Telegram мы общаемся как реальный человек, независимо от того, стримите вы сегодня или нет. Это лайфтайм-общение.</p>
+
+    <h3>Легкий скрипт в общении</h3>
+    <ul class="list">
+      <li><strong>Приветствие:</strong> Спросить как дела, чем занимается.</li>
+      <li><strong>Поддержка:</strong> Если у него был сложный день — поддержать, сказать какой он молодец. Если хороший — похвалить.</li>
+      <li><strong>Рассказ о себе:</strong> Рассказать о своем дне развернуто, не кратко. Что делали после стрима.</li>
+      <li><strong>Точки соприкосновения:</strong> Задавать много вопросов, создавать впечатление, что он интересен как личность, а не как кошелек. Фильмы, книги, хобби, животные.</li>
+      <li><strong>Переживания:</strong> Делитесь переживаниями, создайте впечатление, что ищете опору в нем. Спрашивайте о чем переживает он.</li>
+      <li><strong>Фото:</strong> Отправляйте фотографии модели, кружки. Утро, завтрак, просто фото. Могут быть и эротического характера.</li>
+      <li><strong>Эмодзи:</strong> Обязательно пользуйтесь смайликами и гифками.</li>
+      <li><strong>Регулярность:</strong> Общение должно быть регулярным и долгим.</li>
+      <li><strong>Без спама:</strong> Фразы «я жду тебя на стриме», «я жду тебя на приват» — хуевый кейс. Не пишите это на 3 сообщение в диалог.</li>
+      <li><strong>Предупреждайте:</strong> Если не можете ответить, сообщите: «Я отвечу чуть позже, хорошо?». Проявляйте внимание, не игнорируйте.</li>
+      <li><strong>Длинный текст:</strong> Больше 5 строчек! Сообщения в виде «У меня все хорошо» — это залупа. РАСПИСЫВАЕМ ПОДРОБНО ВСЕ!</li>
+    </ul>
+
+    <div class="callout" style="margin-top: 20px;">
+      <strong>ЧТО НЕ НАДО ДЕЛАТЬ В ТЕЛЕГРАММЕ:</strong>
+      <ul class="list" style="margin-top: 10px;">
+        <li>Навязываться, звать на трансляцию лишь бы типни.</li>
+        <li>Быть доступной (вы — девушка!).</li>
+        <li>Игнорировать сообщения.</li>
+        <li>Оставлять на пол диалога.</li>
+        <li>Общаться односложно («Hi how are u?» — запрещено!).</li>
+        <li>Общаться сухо, без смайликов и эмоций.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ПОСТОЯННИКИ -->
+  <section id="regulars">
+    <h2>Создание постоянников</h2>
+    <p>Постоянники — это твоя стабильность и зарплата. Как их создать?</p>
+    
+    <div class="callout">
+      <strong>Обычное человеческое общение без просьб о чаевых.</strong> Чем реалистичнее общение, тем проще мемберу довериться и вернуться. Ему классно с тобой общаться, хочется рассказывать про свои дела.
+    </div>
+
+    <div class="grid" style="margin-top: 20px;">
+      <div class="card">
+        <h4>Если мембер говорит: «У меня нет денег»</h4>
+        <p>Не сливаем его! Такие мемберы часто становятся постоянниками, они лояльны к комнате.</p>
+        <div class="msg" style="margin-top: 10px; margin-bottom: 0; padding: 12px;">
+          <span class="tag">Ответ</span>
+          «Джон, но я у тебя не просила никаких денег... Я просто хотела пообщаться. Жетоны, конечно, имеют значение, но это не самое главное».
+        </div>
+      </div>
+      <div class="card">
+        <h4>Позиционирование</h4>
+        <p>Модель — не клоун и не подстилка. Это девушка, которая знает себе цену. У неё есть своя жизнь, хобби и друзья.</p>
+        <p style="margin-top: 10px;"><strong>Если он бьёт по мозгам:</strong> «Прости, я не понимаю, почему ты ведёшь диалог в это русло. Либо мы продолжим общаться с уважением, либо закончим диалог».</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАБОТА С МОДЕЛЬЮ -->
+  <section id="model">
+    <h2>Работа с моделью во время эфира</h2>
+    <p>Помимо общения с мемберами, оператор управляет действиями модели, чтобы эфир был живым.</p>
+
+    <div class="grid" style="margin-top: 24px;">
+      <div class="card">
+        <h4>Голос и действия</h4>
+        <ul class="list">
+          <li>Проговаривайте ники цветных мемберов 2–3 раза медленно.</li>
+          <li>Подсказывайте действия: «Отправь ему поцелуйчик — вот так: муаа!»</li>
+          <li>Управляйте эмоциями: «Попробуй сейчас стесниться... да, умничка!»</li>
+          <li>Хвалите: «Ты отлично справилась! Он точно растаял!»</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Заполнение пауз</h4>
+        <p>Не допускайте тишины. Проговаривайте всё, что происходит:</p>
+        <ul class="list" style="margin-top: 10px;">
+          <li>«Смотри, [имя] написал, что ты самая милая! Аааа, это так приятно!»</li>
+          <li>«Сейчас напишу ему “привет”, давая посмотреть, что он ответит!»</li>
+          <li>«Сейчас посмотри, кто у нас в комнате... О, есть новенькие!»</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 20px;">
+      <strong>Мягкие формулировки:</strong> Не используем «жопа», «сиськи», «разденься», «давай грязно». Используем «поясница», «грудь», «давай покажем чуть больше», «давай добавим немного игры».
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Было (не используем)</th>
+            <th>Стало (мягкие формулировки)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Жопа</td><td>Поясница / изгиб спины / бёдра</td></tr>
+          <tr><td>Сиськи</td><td>Грудь / форма / декольте</td></tr>
+          <tr><td>Разденься</td><td>Давай покажем чуть больше / если удобно — можем снять это понемногу</td></tr>
+          <tr><td>Давай эротичней</td><td>Давай добавим немного игры и нежности</td></tr>
+          <tr><td>Давай грязно</td><td>Давай сделаем атмосферу более смелой, если ты готова</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 10 ПРАВИЛ -->
+  <section id="rules">
+    <h2>10 правил успеха</h2>
+    <div class="grid">
+      <div class="card"><h4>1. Продаём эмоции</h4><p>Сарказм, шутки, флирт, возбуждение. Мемберы приходят за американскими горками.</p></div>
+      <div class="card"><h4>2. Слушать и слышать</h4><p>Вчитывайтесь в сообщения, читайте между строк. Если непонятно — переспросите.</p></div>
+      <div class="card"><h4>3. Подготовка</h4><p>Скрипты, продуманные истории, выспаться и подготовить место. Прогрев — ключ к деньгам.</p></div>
+      <div class="card"><h4>4. Любопытство</h4><p>Спрашивайте фото из жизни, путешествий, что он видит из окна. Это работает.</p></div>
+      <div class="card"><h4>5. Неудобные вопросы</h4><p>Хочет встречу? «Я не делаю этого, но если ты покажешь серьёзность действиями, я подумаю».</p></div>
+      <div class="card"><h4>6. Точки соприкосновения</h4><p>Не копируйте его увлечения. Проявляйте живой интерес, а не притворяйтесь.</p></div>
+      <div class="card"><h4>7. Позиционирование</h4><p>Ты — не подстилка. Есть своя жизнь, работа, хобби. ТГ-канал показывает реальную жизнь.</p></div>
+      <div class="card"><h4>8. Работа с возражениями</h4><p>«Нет» — это не отказ, а начало. Прощупайте фетиши и фантазии, отталкивайтесь от ответов.</p></div>
+      <div class="card"><h4>9. Ценообразование</h4><p>Дорого — только у тебя в голове. Цены устанавливаешь ты. Прогрев решает всё.</p></div>
+      <div class="card"><h4>10. Не капаем на мозг</h4><p>Он приходит за положительными эмоциями. Если что-то бесит — выдохни и поблагодари.</p></div>
+    </div>
+  </section>
+
+  <!-- ПРОГРАММЫ ДЛЯ СТРИМА -->
+  <section id="programs">
+    <h2>Программы для стрима</h2>
+    <p>Для трансляций используются две программы: SplitCam и OBS. Выбор зависит от мощности вашего ПК и интернета.</p>
+
+    <div class="grid">
+      <div class="card" style="border-color: var(--accent);">
+        <h4>SplitCam</h4>
+        <p style="color: var(--accent); font-weight: 500; margin-bottom: 12px;">Для мощных ПК</p>
+        <ul class="list" style="margin-top: 0;">
+          <li>Дает лучшую картинку и гибкие настройки.</li>
+          <li>Идеально подходит, если у вас современный компьютер и быстрый интернет.</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color: var(--muted);">
+        <h4>OBS Studio</h4>
+        <p style="color: var(--muted); font-weight: 500; margin-bottom: 12px;">Для слабых ПК</p>
+        <ul class="list" style="margin-top: 0;">
+          <li>Менее требователен к ресурсам.</li>
+          <li>Спасает, если на SplitCam у вас лагают стримы.</li>
+          <li>Позволяет работать с плагином Lovense для мультистриминга.</li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="callout">
+      <strong>Как выбрать:</strong> Если ваш компьютер мощный — используйте SplitCam. Если слабый или вы видите, что стримы лагают — переходите на OBS.
+    </div>
+
+    <h3 style="margin-top: 40px;">Установка и настройка OBS</h3>
+    <ul class="list">
+      <li>Скачиваем <strong>только</strong> с официального сайта: <a href="https://obsproject.com" target="_blank" style="color: var(--accent);">obsproject.com</a></li>
+      <li>Выбираем версию для своей системы и устанавливаем.</li>
+      <li>Обновляем OBS до последней версии перед первой сменой.</li>
+      <li>При первом запуске OBS предложит мастер автонастройки — нажимаем <strong>«Отмена»</strong>, всё настроим вручную.</li>
+    </ul>
+    <div class="callout">
+      <strong>Плагин Lovense OBS Toolset:</strong> Скачиваем с официального сайта <a href="https://lovense.com" target="_blank" style="color: var(--accent);">lovense.com</a>. Перед установкой OBS должен быть полностью закрыт. Плагин позволяет делать мультистриминг (отправка сразу на несколько сайтов). После установки плагина в OBS появится панель «Мультистриминг».
+    </div>
+
+    <h3 style="margin-top: 30px;">Установка и настройка SplitCam</h3>
+    <ul class="list">
+      <li>Скачиваем с официального сайта: <a href="https://splitcam.com" target="_blank" style="color: var(--accent);">splitcam.com</a></li>
+      <li>Устанавливаем версию для Windows, выбираем язык.</li>
+      <li>При первом запуске: ставим галочку «Для трансляции» и выбираем расширение <strong>1920x1080</strong>, FPS <strong>30</strong>.</li>
+      <li>Жмем «Дальше» и «Отмена».</li>
+    </ul>
+
+    <h3>Общие настройки видео и звука (для обеих программ)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Параметр</th>
+            <th>Рекомендуемое значение</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Разрешение (Resolution)</td><td>1920x1080 (Full HD) или 1280x720 (HD)</td></tr>
+          <tr><td>Битрейт видео (Video Bitrate)</td><td>3000 - 4500 kbps</td></tr>
+          <tr><td>Частота кадров (FPS)</td><td>30 fps</td></tr>
+          <tr><td>Битрейт аудио (Audio Bitrate)</td><td>128 kbps (AAC)</td></tr>
+          <tr><td>Кодек (Encoder)</td><td>x264 (Software) или NVENC (Hardware)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>Важно:</strong> Если интернет слабый — снизьте разрешение до 1280x720 и битрейт до 2500 kbps. Если канал мощный — можно поставить 1080p и 4500 kbps для лучшей картинки.
+    </div>
+
+    <div class="callout" style="border-left-color: #ff8888; background: rgba(255,100,100,0.08);">
+      <strong style="color: #ff8888;">⚠️ Внимание:</strong> За точной настройкой OBS и SplitCam (битрейт, кодеки, фильтры, звук) всегда обращайтесь к вашему продюсеру. Параметры зависят от вашего ПК и интернета, универсальной инструкции нет.
+    </div>
+  </section>
+
+  <!-- CHATURBATE -->
+  <section id="chaturbate">
+    <h2>Настройка Chaturbate</h2>
+    <p>Chaturbate — одна из основных площадок для трансляций.</p>
+
+    <h3>Шаги подключения (в OBS или SplitCam):</h3>
+    <ul class="list">
+      <li>Входим в аккаунт модели на <a href="https://chaturbate.com" target="_blank" style="color: var(--accent);">chaturbate.com</a></li>
+      <li>Переходим в раздел «Broadcast Yourself» (Начать трансляцию).</li>
+      <li>Нажимаем кнопку «Use External Encoder to Broadcast».</li>
+      <li>Выбираем «View RTMP/OBS broadcast information and stream key».</li>
+      <li>Копируем ключ <strong>Your broadcast token</strong>.</li>
+      <li>Возвращаемся в вашу программу (OBS или SplitCam), вставляем ключ в поле «Ключ потока».</li>
+      <li>Нажимаем «Параметры» и сохраняем.</li>
+    </ul>
+    <div class="callout">
+      <strong>Важно:</strong> Если понадобится новый ключ потока, на сайте нажимаем «Generate New Token». Ключ никому не показываем.
+    </div>
+  </section>
+
+  <!-- STRIPCHAT -->
+  <section id="stripchat">
+    <h2>Настройка Stripchat</h2>
+    <p>Stripchat — ещё одна популярная площадка для трансляций.</p>
+
+    <h3>Шаги подключения (в OBS или SplitCam):</h3>
+    <ul class="list">
+      <li>Входим в аккаунт модели на <a href="https://stripchat.com" target="_blank" style="color: var(--accent);">stripchat.com</a></li>
+      <li>Переходим в раздел «Broadcast Yourself» (Начать трансляцию).</li>
+      <li>Нажимаем кнопку «Use External Encoder to Broadcast».</li>
+      <li>Выбираем «View RTMP/OBS broadcast information and stream key».</li>
+      <li>Копируем ключ <strong>Your broadcast token</strong>.</li>
+      <li>Возвращаемся в вашу программу (OBS или SplitCam), вставляем ключ в поле «Ключ потока».</li>
+      <li>Нажимаем «Параметры» и сохраняем.</li>
+    </ul>
+    <div class="callout">
+      <strong>Важно:</strong> Если понадобится новый ключ потока, на сайте нажимаем «Generate New Token». Ключ никому не показываем.
+    </div>
+  </section>
+
+  <!-- VDO.NINJA -->
+  <section id="vdo">
+    <h2>Настройка VDO.Ninja</h2>
+    <p>Ссылка на сервис: <a href="https://vdo.ninja" target="_blank" style="color: var(--accent);">vdo.ninja</a></p>
+    <p>Этот сервис используется для передачи видео с камеры телефона модели на компьютер оператора.</p>
+
+    <h3>Инструкция для модели</h3>
+    <div class="instruction-block">
+      <div class="step-item">
+        <div class="step-icon">1</div>
+        <div class="step-content">
+          <div class="step-title">Открой ссылку</div>
+          <div class="step-text">Скопируй ссылку из Telegram и вставь её в браузер (лучше всего <span class="highlight">Google Chrome</span>).</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">2</div>
+        <div class="step-content">
+          <div class="step-title">Доступ</div>
+          <div class="step-text">Разреши доступ к камере и микрофону, когда появится запрос.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">3</div>
+        <div class="step-content">
+          <div class="step-title">Подключение</div>
+          <div class="step-text">Нажми кнопку <span class="highlight">"Add your camera to OBS"</span>.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">4</div>
+        <div class="step-content">
+          <div class="step-title">Запуск</div>
+          <div class="step-text">Нажми кнопку <span class="highlight">"Start"</span>.</div>
+        </div>
+      </div>
+      
+      <div class="step-item" style="margin-top: 30px;">
+        <div class="step-icon">🎥</div>
+        <div class="step-content">
+          <div class="step-title">Настройки видео</div>
+          <div class="step-text">
+            Нажми на <span class="highlight">большую шестерёнку</span> (иконку настроек), затем на <span class="highlight">маленькую шестерёнку</span> внутри меню.<br>
+            Убедись, что качество видео установлено на <span class="highlight">High Quality</span>.
+          </div>
+        </div>
+      </div>
+      
+      <div class="step-item">
+        <div class="step-icon">🔊</div>
+        <div class="step-content">
+          <div class="step-title">Настройки звука</div>
+          <div class="step-text">
+            Свайпни вниз до раздела <span class="highlight">Audio</span> и нажми на него.<br>
+            Найди параметр <span class="highlight">Echo Cancellation</span>.<br>
+            <strong>Отключи Echo Cancellation</strong>, чтобы убрать эффект эхо и улучшить звук.
+          </div>
+        </div>
+      </div>
+      
+      <div class="step-item">
+        <div class="step-icon">✅</div>
+        <div class="step-content">
+          <div class="step-title">Завершающий шаг</div>
+          <div class="step-text">
+            Скопируй <span class="highlight">зелёную ссылку</span>, которая появилась после запуска, и отправь её мне в Telegram.<br>
+            После этого вернись обратно на вкладку с VDO.Ninja.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 40px;">Выбор камеры (VDO.Ninja)</h3>
+    <ul class="list">
+      <li>В меню настроек VDO.Ninja (маленькая шестерёнка) выбирается, с какой камеры будет идти стрим.</li>
+      <li>Рекомендуется выбирать: <strong>фронтальную</strong> камеру или <strong>заднюю двойную/тройную</strong> (без телеобъективов).</li>
+      <li><strong>Не выбирайте</strong> камеры с телеобъективами — качество будет хуже (на Android иногда можно попробовать).</li>
+    </ul>
+
+    <h3>Инструкция для оператора (приём ссылки)</h3>
+    <ul class="list">
+      <li>Скопируйте ссылку, которую прислала модель.</li>
+      <li>Важно: Данную ссылку можно вставлять <strong>только в SplitCam</strong> — в OBS она будет работать некорректно.</li>
+      <li>В SplitCam нажмите «Добавить источник».</li>
+      <li>Выберите «Браузер».</li>
+      <li>Вставьте ссылку от модели и нажмите «Добавить».</li>
+    </ul>
+  </section>
+
+</main>
+
+</body>
+</html>
